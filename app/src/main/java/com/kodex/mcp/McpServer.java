@@ -210,6 +210,6 @@ class McpServer {
             error = true;
             c = new JSONObject().put("type", "text").put("text", String.valueOf(e.getMessage()));
         }
-        return new JSONObject().put("content", new JSONArray().put(c)).put("isError", error);
+        JSONArray all = new JSONArray().put(c); if (c.optString("type").equals("image")) all.put(new JSONObject().put("type", "text").put("text", "Visible elements:\n" + svc.uiTree())); return new JSONObject().put("content", all).put("isError", error);
     }
 }
