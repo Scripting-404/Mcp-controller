@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
         url.setSingleLine(true);
         url.setTextColor(Color.WHITE);
         url.setHintTextColor(Color.GRAY);
-        url.setText(p.getString("url", ""));
+        url.setText(p.getString("url", "https://kodex-mcp.kafanalovable.workers.dev"));
         url.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence c, int a, int b, int d) { }
             public void onTextChanged(CharSequence c, int a, int b, int d) { }
@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
             } catch (SocketException ignored) { }
         }
         boolean on = ControlService.instance != null && ControlService.instance.running();
-        info.setText("\nStatus: " + (on ? "RUNNING" : "STOPPED") + "\n" + (p.getString("url", "").isEmpty() ? "URL: http://" + host + ":8765/mcp" : "Mode: Cloudflare relay") + "\nToken: " + p.getString("token", ""));
+        info.setText("\nStatus: " + (on ? "RUNNING" : "STOPPED") + "\n" + (p.getString("url", "https://kodex-mcp.kafanalovable.workers.dev").isEmpty() ? "URL: http://" + host + ":8765/mcp" : "Mode: Cloudflare relay") + "\nToken: " + p.getString("token", ""));
     }
 
     private TextView text(String s, int size, String color) {

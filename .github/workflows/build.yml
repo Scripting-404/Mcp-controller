@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -10,5 +12,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
       - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk KodexMCP.apk
       - uses: actions/upload-artifact@v4
-        with: { name: KodexMCP-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: KodexMCP-apk, path: KodexMCP.apk }
+      - run: gh release create "v${{ github.run_number }}-${{ github.run_attempt }}" KodexMCP.apk --title "KODEX MCP v${{ github.run_number }}" --notes "Automated build" --target "${{ github.sha }}"
+        env:
+          GH_TOKEN: ${{ github.token }}

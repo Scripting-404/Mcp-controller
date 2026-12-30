@@ -20,7 +20,7 @@ class McpServer {
     McpServer(ControlService svc, String token, boolean lan) throws IOException {
         this.svc = svc;
         this.token = token;
-        String url = svc.getSharedPreferences("kodex", 0).getString("url", "").trim();
+        String url = svc.getSharedPreferences("kodex", 0).getString("url", "https://kodex-mcp.kafanalovable.workers.dev").trim();
         if (!url.isEmpty()) {
             if (!url.startsWith("https://")) throw new IOException("Worker URL must start with https://");
             client = new okhttp3.OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).build();
