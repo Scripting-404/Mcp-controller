@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
         setContentView(s);
     }
 
-    @Override protected void onResume() { super.onResume(); refresh(); }
+    private final android.os.Handler ui = new android.os.Handler(); private final Runnable tick = new Runnable() { public void run() { refresh(); ui.postDelayed(this, 1000); } }; @Override protected void onResume() { super.onResume(); tick.run(); } @Override protected void onPause() { ui.removeCallbacks(tick); super.onPause(); }
 
     private void refresh() {
         SharedPreferences p = getSharedPreferences("kodex", MODE_PRIVATE);
@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
             } catch (SocketException ignored) { }
         }
         boolean on = ControlService.instance != null && ControlService.instance.running();
-        info.setText("\nStatus: " + (on ? "RUNNING" : "STOPPED") + "\n" + (p.getString("url", "https://kodex-mcp.kafanalovable.workers.dev").isEmpty() ? "URL: http://" + host + ":8765/mcp" : "Mode: Cloudflare relay") + "\nToken: " + p.getString("token", ""));
+        info.setText("\nStatus: " + (on ? "RUNNING" : "STOPPED") + "\n" + (p.getString("url", "https://kodex-mcp.kafanalovable.workers.dev").isEmpty() ? "URL: http://" + host + ":8765/mcp" : "Mode: Cloudflare relay") + "\nToken: " + p.getString("token", "") + (on ? "\nLink: " + McpServer.state : ""));
     }
 
     private TextView text(String s, int size, String color) {

@@ -9,6 +9,7 @@ import java.util.concurrent.*;
 import org.json.*;
 
 class McpServer {
+    static volatile String state = "";
     private final ControlService svc;
     private final String token;
     private ServerSocket socket;
@@ -47,8 +48,10 @@ class McpServer {
 
     private synchronized void connect(String url) {
         if (closed) return;
+        state = "Connecting";
         okhttp3.Request r = new okhttp3.Request.Builder().url(url).header("Authorization", "Bearer " + token).build();
         ws = client.newWebSocket(r, new okhttp3.WebSocketListener() {
+            @Override public void onOpen(okhttp3.WebSocket w, okhttp3.Response res) { state = "Connected"; }
             @Override public void onMessage(okhttp3.WebSocket w, String text) {
                 if (closed) return;
                 pool.execute(() -> {
@@ -61,9 +64,9 @@ class McpServer {
             }
             @Override public void onClosing(okhttp3.WebSocket w, int code, String reason) {
                 w.close(1000, null);
-                if (code != 1000) retry(url);
+                if (code != 1000) retry(url); else state = "Replaced by another device";
             }
-            @Override public void onFailure(okhttp3.WebSocket w, Throwable t, okhttp3.Response res) { retry(url); }
+            @Override public void onFailure(okhttp3.WebSocket w, Throwable t, okhttp3.Response res) { state = res == null ? "Network error: " + t.getMessage() : "Rejected, HTTP " + res.code(); retry(url); }
         });
     }
 

@@ -16,6 +16,7 @@ public class ControlService extends AccessibilityService {
     static volatile ControlService instance;
     final AtomicLong changes = new AtomicLong();
     private McpServer server;
+    private final ExecutorService shots = Executors.newSingleThreadExecutor();
     private final BroadcastReceiver stop = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { stopServer(); }
     };
@@ -66,7 +67,7 @@ public class ControlService extends AccessibilityService {
 
     String screenshot() throws Exception {
         CompletableFuture<String> out = new CompletableFuture<>();
-        takeScreenshot(Display.DEFAULT_DISPLAY, Executors.newSingleThreadExecutor(), new TakeScreenshotCallback() {
+        takeScreenshot(Display.DEFAULT_DISPLAY, shots, new TakeScreenshotCallback() {
             @Override public void onSuccess(ScreenshotResult r) {
                 Bitmap hw = Bitmap.wrapHardwareBuffer(r.getHardwareBuffer(), r.getColorSpace());
                 Bitmap soft = hw.copy(Bitmap.Config.ARGB_8888, false);
