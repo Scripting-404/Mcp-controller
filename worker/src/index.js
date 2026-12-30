@@ -26,6 +26,7 @@ function allowed(uri, env) {
   try {
     const u = new URL(uri);
     if (u.hostname === "localhost" || u.hostname === "127.0.0.1") return true;
+    if (u.protocol === "https:" && u.hostname === "oauth-redirect.googleusercontent.com" && u.pathname.startsWith("/r/user_bound_custom-mcp-")) return true;
     const extra = (env.EXTRA_HOSTS || "").split(",");
     return u.protocol === "https:" && [...HOSTS, ...extra].includes(u.hostname);
   } catch { return false; }
